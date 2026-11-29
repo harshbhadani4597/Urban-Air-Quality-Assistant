@@ -1,85 +1,85 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sparkles, RefreshCw } from 'lucide-react';
+import { Cloud, RefreshCw } from 'lucide-react';
 
 interface AtmosphereScene {
   id: string;
   label: string;
   aqiHint: string;
   bgGradient: string;
-  orb1: string;
-  orb2: string;
-  orb3: string;
+  cloudColor: string;
+  cloudCount: number;
+  smogColor: string;
+  smogDensity: number;
   particleColor: string;
   particleCount: number;
-  particleSpeed: number;
-  hazeOpacity: number;
+  windSpeed: number;
 }
 
 const SCENES: AtmosphereScene[] = [
   {
     id: 'crisp-morning',
-    label: 'Crisp Clean Air',
-    aqiHint: 'AQI 0–50 · Fresh Breeze',
-    bgGradient: 'linear-gradient(135deg, #04202e 0%, #0a3649 50%, #052229 100%)',
-    orb1: 'rgba(16, 185, 129, 0.42)',
-    orb2: 'rgba(56, 189, 248, 0.38)',
-    orb3: 'rgba(52, 211, 153, 0.28)',
-    particleColor: 'rgba(110, 231, 183, 0.75)',
-    particleCount: 38,
-    particleSpeed: 1.15,
-    hazeOpacity: 0.14
+    label: 'Crisp Clean Sky',
+    aqiHint: 'AQI 0–50 · Fresh Air',
+    bgGradient: 'linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #f0fdf4 100%)',
+    cloudColor: 'rgba(255, 255, 255, 0.92)',
+    cloudCount: 6,
+    smogColor: 'rgba(148, 163, 184, 0.14)',
+    smogDensity: 1,
+    particleColor: 'rgba(14, 165, 233, 0.45)',
+    particleCount: 28,
+    windSpeed: 1.15
   },
   {
-    id: 'midday-lift',
-    label: 'Midday Thermal Lift',
-    aqiHint: 'AQI 51–100 · Sunlit Dispersion',
-    bgGradient: 'linear-gradient(135deg, #0b1d3a 0%, #153b68 52%, #0c2238 100%)',
-    orb1: 'rgba(56, 189, 248, 0.44)',
-    orb2: 'rgba(250, 204, 21, 0.28)',
-    orb3: 'rgba(14, 165, 233, 0.32)',
-    particleColor: 'rgba(125, 211, 252, 0.72)',
-    particleCount: 46,
-    particleSpeed: 0.9,
-    hazeOpacity: 0.22
+    id: 'midday-breeze',
+    label: 'Midday Sunlit Breeze',
+    aqiHint: 'AQI 51–100 · Good Mixing',
+    bgGradient: 'linear-gradient(180deg, #93c5fd 0%, #dbeafe 52%, #fef9c3 100%)',
+    cloudColor: 'rgba(255, 255, 255, 0.88)',
+    cloudCount: 7,
+    smogColor: 'rgba(148, 163, 184, 0.22)',
+    smogDensity: 2,
+    particleColor: 'rgba(59, 130, 246, 0.42)',
+    particleCount: 38,
+    windSpeed: 0.95
   },
   {
     id: 'amber-haze',
     label: 'Amber Urban Haze',
-    aqiHint: 'AQI 101–150 · Evening Rush',
-    bgGradient: 'linear-gradient(135deg, #24162b 0%, #3a232e 52%, #19182c 100%)',
-    orb1: 'rgba(245, 158, 11, 0.40)',
-    orb2: 'rgba(249, 115, 22, 0.34)',
-    orb3: 'rgba(251, 191, 36, 0.22)',
-    particleColor: 'rgba(253, 186, 116, 0.78)',
-    particleCount: 72,
-    particleSpeed: 0.55,
-    hazeOpacity: 0.38
+    aqiHint: 'AQI 101–150 · Afternoon Smog',
+    bgGradient: 'linear-gradient(180deg, #cbd5e1 0%, #fef3c7 58%, #fde68a 100%)',
+    cloudColor: 'rgba(248, 250, 252, 0.78)',
+    cloudCount: 8,
+    smogColor: 'rgba(217, 119, 6, 0.22)',
+    smogDensity: 4,
+    particleColor: 'rgba(180, 83, 9, 0.55)',
+    particleCount: 68,
+    windSpeed: 0.6
   },
   {
-    id: 'winter-inversion',
+    id: 'winter-smog',
     label: 'Winter Smog Inversion',
-    aqiHint: 'AQI 200+ · Dense Particulates',
-    bgGradient: 'linear-gradient(135deg, #271024 0%, #3d1730 50%, #171126 100%)',
-    orb1: 'rgba(239, 68, 68, 0.42)',
-    orb2: 'rgba(168, 85, 247, 0.38)',
-    orb3: 'rgba(245, 158, 11, 0.28)',
-    particleColor: 'rgba(248, 113, 113, 0.80)',
-    particleCount: 105,
-    particleSpeed: 0.35,
-    hazeOpacity: 0.52
+    aqiHint: 'AQI 200+ · Dense Smog',
+    bgGradient: 'linear-gradient(180deg, #94a3b8 0%, #cbd5e1 48%, #fed7aa 100%)',
+    cloudColor: 'rgba(226, 232, 240, 0.72)',
+    cloudCount: 9,
+    smogColor: 'rgba(120, 113, 108, 0.34)',
+    smogDensity: 6,
+    particleColor: 'rgba(185, 28, 28, 0.52)',
+    particleCount: 95,
+    windSpeed: 0.4
   },
   {
-    id: 'night-recovery',
-    label: 'Night Air Recovery',
-    aqiHint: 'Indoor Filtration Mode',
-    bgGradient: 'linear-gradient(135deg, #071024 0%, #102447 55%, #09162d 100%)',
-    orb1: 'rgba(99, 102, 241, 0.36)',
-    orb2: 'rgba(16, 185, 129, 0.28)',
-    orb3: 'rgba(56, 189, 248, 0.28)',
-    particleColor: 'rgba(165, 180, 252, 0.72)',
-    particleCount: 44,
-    particleSpeed: 0.75,
-    hazeOpacity: 0.24
+    id: 'evening-clearing',
+    label: 'Evening Air Clearing',
+    aqiHint: 'Cool Sky · Light Mist',
+    bgGradient: 'linear-gradient(180deg, #c7d2fe 0%, #e0e7ff 52%, #f1f5f9 100%)',
+    cloudColor: 'rgba(255, 255, 255, 0.85)',
+    cloudCount: 6,
+    smogColor: 'rgba(100, 116, 139, 0.20)',
+    smogDensity: 2,
+    particleColor: 'rgba(79, 70, 229, 0.40)',
+    particleCount: 36,
+    windSpeed: 0.8
   }
 ];
 
@@ -127,39 +127,77 @@ export function AtmosphericBackground({ liveAqi }: Props) {
     resize();
     window.addEventListener('resize', resize);
 
+    // Puffy daylight clouds in upper 60% of sky
+    const clouds = Array.from({ length: activeScene.cloudCount }, (_, i) => ({
+      x: (canvas.width / activeScene.cloudCount) * i + Math.random() * 90,
+      y: 55 + Math.random() * (canvas.height * 0.42),
+      scale: 0.75 + Math.random() * 0.9,
+      speed: (0.28 + Math.random() * 0.35) * activeScene.windSpeed
+    }));
+
+    // Rolling smog banks in lower half of screen
+    const smogBanks = Array.from({ length: activeScene.smogDensity }, (_, i) => ({
+      x: (canvas.width / Math.max(1, activeScene.smogDensity)) * i,
+      y: canvas.height * (0.58 + (i % 3) * 0.13),
+      rx: 220 + Math.random() * 200,
+      ry: 55 + Math.random() * 45,
+      speed: (0.22 + Math.random() * 0.3) * activeScene.windSpeed
+    }));
+
+    // Floating particulates / air motes
     const particles = Array.from({ length: activeScene.particleCount }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 1.4 + Math.random() * 3.2,
-      vx: (0.25 + Math.random() * 0.75) * activeScene.particleSpeed,
-      vy: (Math.random() - 0.5) * 0.35 * activeScene.particleSpeed,
-      alpha: 0.35 + Math.random() * 0.55
+      r: 1.5 + Math.random() * 2.8,
+      vx: (0.3 + Math.random() * 0.7) * activeScene.windSpeed,
+      vy: (Math.random() - 0.5) * 0.3 * activeScene.windSpeed,
+      alpha: 0.35 + Math.random() * 0.45
     }));
 
-    let waveOffset = 0;
+    const drawCloud = (cx: number, cy: number, s: number) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.fillStyle = activeScene.cloudColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.arc(32, -10, 42, 0, Math.PI * 2);
+      ctx.arc(72, -4, 36, 0, Math.PI * 2);
+      ctx.arc(102, 8, 26, 0, Math.PI * 2);
+      ctx.arc(-28, 10, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Drifting wind/smog wave ribbons
-      waveOffset += 0.008 * activeScene.particleSpeed;
-      for (let band = 0; band < 3; band++) {
-        ctx.beginPath();
-        const baseY = canvas.height * (0.26 + band * 0.24);
-        ctx.moveTo(0, baseY);
-        for (let x = 0; x <= canvas.width; x += 40) {
-          const y =
-            baseY +
-            Math.sin(x * 0.004 + waveOffset + band * 1.4) * 26 +
-            Math.cos(x * 0.002 - waveOffset * 0.7) * 14;
-          ctx.lineTo(x, y);
+      // 1. Draw drifting clouds
+      for (const c of clouds) {
+        c.x += c.speed;
+        if (c.x - 120 > canvas.width) {
+          c.x = -180;
+          c.y = 55 + Math.random() * (canvas.height * 0.42);
         }
-        ctx.strokeStyle = activeScene.particleColor;
-        ctx.globalAlpha = 0.12;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        drawCloud(c.x, c.y, c.scale);
       }
 
-      // Floating air particulates / clean-air motes
+      // 2. Draw rolling smog plumes near lower horizon
+      for (const s of smogBanks) {
+        s.x += s.speed;
+        if (s.x - s.rx > canvas.width) {
+          s.x = -s.rx;
+        }
+        const grad = ctx.createRadialGradient(s.x, s.y, s.ry * 0.15, s.x, s.y, s.rx);
+        grad.addColorStop(0, activeScene.smogColor);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y, s.rx, s.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Draw floating particulates
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
@@ -191,24 +229,11 @@ export function AtmosphericBackground({ liveAqi }: Props) {
         style={{ background: activeScene.bgGradient }}
         aria-hidden="true"
       >
-        <div
-          className="atmo-orb atmo-orb-1"
-          style={{ background: `radial-gradient(circle, ${activeScene.orb1} 0%, transparent 70%)` }}
-        />
-        <div
-          className="atmo-orb atmo-orb-2"
-          style={{ background: `radial-gradient(circle, ${activeScene.orb2} 0%, transparent 70%)` }}
-        />
-        <div
-          className="atmo-orb atmo-orb-3"
-          style={{ background: `radial-gradient(circle, ${activeScene.orb3} 0%, transparent 70%)` }}
-        />
         <canvas ref={canvasRef} className="atmo-canvas" />
-        <div className="atmo-haze-layer" style={{ opacity: activeScene.hazeOpacity }} />
       </div>
 
       <div className="atmo-pill" title="Air quality background theme">
-        <Sparkles size={13} color="var(--accent)" />
+        <Cloud size={13} color="var(--accent)" />
         <span>
           <strong>{activeScene.label}</strong> · {activeScene.aqiHint}
         </span>
