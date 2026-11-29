@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Wind, CalendarClock, Home, Leaf } from 'lucide-react';
+import { Wind, CalendarClock, Home, Leaf, LogIn, LogOut, ArrowLeft } from 'lucide-react';
 import {
   AirQualityData,
   ChatMessage,
@@ -10,6 +10,9 @@ import {
   RoutineBlock,
   SustainableSwap
 } from './types';
+import { AtmosphericBackground } from './components/AtmosphericBackground';
+import { LandingPage } from './components/LandingPage';
+import { LoginPage, UserAccount } from './components/LoginPage';
 import { CitySearchBar } from './components/CitySearchBar';
 import { AirQualityHero } from './components/AirQualityHero';
 import { HouseholdProfileCard } from './components/HouseholdProfileCard';
@@ -27,6 +30,16 @@ const DEFAULT_CITY: CityOption = {
 };
 
 export function App() {
+  const [view, setView] = useState<'landing' | 'login' | 'dashboard'>('landing');
+  const [user, setUser] = useState<UserAccount | null>(() => {
+    try {
+      const saved = localStorage.getItem('clearair_user');
+      return saved ? (JSON.parse(saved) as UserAccount) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [presets, setPresets] = useState<CityOption[]>([DEFAULT_CITY]);
   const [selectedCity, setSelectedCity] = useState<CityOption>(DEFAULT_CITY);
   const [airQuality, setAirQuality] = useState<AirQualityData | null>(null);
@@ -138,6 +151,28 @@ export function App() {
     );
   };
 
+  const handleLoginSuccess = (account: UserAccount, chosenPreset?: CityOption) => {
+    setUser(account);
+    try {
+      localStorage.setItem('clearair_user', JSON.stringify(account));
+    } catch {
+      // ignore storage errors
+    }
+    if (chosenPreset) {
+      setSelectedCity(chosenPreset);
+    }
+    setView('dashboard');
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    try {
+      localStorage.removeItem('clearair_user');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const handleSendQuestion = async (question: string, apiKeyOverride?: string) => {
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -185,85 +220,122 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon">
-            <Wind size={22} />
-          </div>
-          <div>
-            <h1>ClearAir</h1>
-            <p>GenAI Urban Air Quality & Winter Smog Companion</p>
-          </div>
-        </div>
+    <>
+      <AtmosphericBackground liveAqi={airQuality?.usAqi} />
 
-        <CitySearchBar
-          presets={presets}
-          selectedCity={selectedCity}
-          onSelectCity={setSelectedCity}
+      {view === 'landing' && (
+        <LandingPage
+          onEnterDashboard={() => setView('dashboard')}
+          onOpenLogin={() => setView('login')}
+          userEmail={user?.name || user?.email}
         />
-      </header>
+      )}
 
-      <div className="main-grid">
-        <div className="stack">
-          <AirQualityHero data={airQuality} loading={aqLoading} />
+      {view === 'login' && (
+        <LoginPage
+          presets={presets}
+          onLoginSuccess={handleLoginSuccess}
+          onBack={() => setView('landing')}
+        />
+      )}
 
-          <HouseholdProfileCard profile={profile} onChange={setProfile} />
-
-          <section className="card">
-            <div className="tabs-bar" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'routine'}
-                className={`tab-btn ${activeTab === 'routine' ? 'active' : ''}`}
-                onClick={() => setActiveTab('routine')}
-              >
-                <CalendarClock size={16} /> Low-Emission Daily Routine
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'hacks'}
-                className={`tab-btn ${activeTab === 'hacks' ? 'active' : ''}`}
-                onClick={() => setActiveTab('hacks')}
-              >
-                <Home size={16} /> Indoor Air Quality Hacks
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'impact'}
-                className={`tab-btn ${activeTab === 'impact' ? 'active' : ''}`}
-                onClick={() => setActiveTab('impact')}
-              >
-                <Leaf size={16} /> Sustainable Swaps & Direct Impact
-              </button>
+      {view === 'dashboard' && (
+        <div className="app-shell">
+          <header className="topbar">
+            <div className="brand">
+              <div className="brand-icon">
+                <Wind size={22} />
+              </div>
+              <div>
+                <h1>ClearAir</h1>
+                <p>GenAI Urban Air Quality & Winter Smog Companion</p>
+              </div>
             </div>
 
-            {activeTab === 'routine' && <RoutineTimeline routine={routine} />}
-            {activeTab === 'hacks' && <IndoorHacksGrid hacks={hacks} />}
-            {activeTab === 'impact' && (
-              <ImpactSimulator
-                swaps={swaps}
-                selectedSwapIds={selectedSwapIds}
-                onToggleSwap={handleToggleSwap}
-                householdCount={householdCount}
-                onHouseholdCountChange={setHouseholdCount}
-                impact={impact}
-              />
-            )}
-          </section>
-        </div>
+            <CitySearchBar
+              presets={presets}
+              selectedCity={selectedCity}
+              onSelectCity={setSelectedCity}
+            />
 
-        <AiAssistantPanel
-          messages={messages}
-          loading={chatLoading}
-          onSend={handleSendQuestion}
-          geminiConfiguredOnServer={geminiConfigured}
-        />
-      </div>
-    </div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <button type="button" className="ghost-btn" onClick={() => setView('landing')}>
+                <ArrowLeft size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} /> Home
+              </button>
+              {user ? (
+                <button type="button" className="ghost-btn" onClick={handleLogout} title={`Signed in as ${user.email}`}>
+                  <LogOut size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} /> {user.name}
+                </button>
+              ) : (
+                <button type="button" className="ghost-btn" onClick={() => setView('login')}>
+                  <LogIn size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} /> Sign In
+                </button>
+              )}
+            </div>
+          </header>
+
+          <div className="main-grid">
+            <div className="stack">
+              <AirQualityHero data={airQuality} loading={aqLoading} />
+
+              <HouseholdProfileCard profile={profile} onChange={setProfile} />
+
+              <section className="card">
+                <div className="tabs-bar" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'routine'}
+                    className={`tab-btn ${activeTab === 'routine' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('routine')}
+                  >
+                    <CalendarClock size={16} /> Low-Emission Daily Routine
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'hacks'}
+                    className={`tab-btn ${activeTab === 'hacks' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('hacks')}
+                  >
+                    <Home size={16} /> Indoor Air Quality Hacks
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'impact'}
+                    className={`tab-btn ${activeTab === 'impact' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('impact')}
+                  >
+                    <Leaf size={16} /> Sustainable Swaps & Direct Impact
+                  </button>
+                </div>
+
+                {activeTab === 'routine' && <RoutineTimeline routine={routine} />}
+                {activeTab === 'hacks' && <IndoorHacksGrid hacks={hacks} />}
+                {activeTab === 'impact' && (
+                  <ImpactSimulator
+                    swaps={swaps}
+                    selectedSwapIds={selectedSwapIds}
+                    onToggleSwap={handleToggleSwap}
+                    householdCount={householdCount}
+                    onHouseholdCountChange={setHouseholdCount}
+                    impact={impact}
+                  />
+                )}
+              </section>
+            </div>
+
+            <AiAssistantPanel
+              messages={messages}
+              loading={chatLoading}
+              onSend={handleSendQuestion}
+              geminiConfiguredOnServer={geminiConfigured}
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
