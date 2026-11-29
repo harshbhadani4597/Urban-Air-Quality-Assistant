@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PRESET_CITIES, searchCities, fetchAirQuality } from './airQuality.js';
 import {
   SUSTAINABLE_SWAPS,
@@ -9,6 +12,10 @@ import {
   calculateImpact
 } from './impactEngine.js';
 import { generateAdvisory } from './aiEngine.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distDir = path.resolve(__dirname, '..', 'dist');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -68,6 +75,13 @@ app.post('/api/assistant', async (req, res) => {
   });
   res.json(result);
 });
+
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`ClearAir API server listening on http://localhost:${PORT}`);
