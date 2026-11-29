@@ -1,8 +1,8 @@
 :root {
   --bg: #e0f2fe;
   --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.78);
-  --bg-card-hover: rgba(255, 255, 255, 0.92);
+  --bg-card: rgba(255, 255, 255, 0.70);
+  --bg-card-hover: rgba(255, 255, 255, 0.86);
   --border: rgba(15, 23, 42, 0.11);
   --border-strong: rgba(15, 23, 42, 0.2);
   --text: #0f172a;
@@ -40,6 +40,8 @@ h1, h2, h3, h4 {
 }
 
 .app-shell {
+  position: relative;
+  z-index: 1;
   max-width: 1320px;
   margin: 0 auto;
   padding: 20px 20px 48px;
@@ -610,7 +612,7 @@ h1, h2, h3, h4 {
 .atmo-backdrop {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   transition: background 1.8s ease;
   overflow: hidden;
   pointer-events: none;
@@ -718,6 +720,8 @@ h1, h2, h3, h4 {
 
 /* --- Landing Page --- */
 .landing-shell {
+  position: relative;
+  z-index: 1;
   max-width: 1180px;
   margin: 0 auto;
   padding: 24px 20px 72px;
@@ -818,6 +822,8 @@ h1, h2, h3, h4 {
 
 /* --- Login Page --- */
 .login-shell {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: grid;
   place-items: center;
