@@ -4,11 +4,14 @@
 
 **A GenAI-powered companion that helps families and communities navigate severe winter smog with tailored low-emission routines, indoor air quality hacks, and quantified sustainability impact.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=0B1120)](https://urban-air-quality-assistant-mr0p.onrender.com)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=0B1120)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Gemini AI](https://img.shields.io/badge/GenAI-Gemini%202.5%20Flash-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+
+### 🌐 Live Deployment: [https://urban-air-quality-assistant-mr0p.onrender.com](https://urban-air-quality-assistant-mr0p.onrender.com)
 
 </div>
 
